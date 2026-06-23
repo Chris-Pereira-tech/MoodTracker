@@ -1,0 +1,43 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}Advice details — Admin{% endblock %}
+
+{% block body %}
+    <div style="max-width: 600px; margin: 0 auto;">
+        <h2 style="margin-bottom: 24px; text-align: center;">Advice Details</h2>
+
+        <div class="card" style="padding: 30px;">
+            <div class="table-wrapper" style="margin-bottom: 0;">
+                <table class="table">
+                    <tbody>
+                        <tr>
+                            <th>Id</th>
+                            <td class="mono">#{{ advice.id }}</td>
+                        </tr>
+                        <tr>
+                            <th>Mood Level</th>
+                            <td>
+                                <div style="display:flex; align-items:center; gap:8px;">
+                                    <span class="orb m{{ advice.moodLevel }}" style="width:20px;height:20px;display:inline-block;"></span>
+                                    {{ advice.moodLevel }}
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>Email Template</th>
+                            <td>{{ advice.emailTemplate }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top: 24px;">
+                <a href="{{ path('app_advice_index') }}" class="switch-line" style="margin: 0;">&larr; Back to list</a>
+                <div style="display:flex; gap:10px;">
+                    <a href="{{ path('app_advice_edit', {'id': advice.id}) }}" class="btn btn-ghost" style="padding: 6px 14px; font-size: 13px;">Edit</a>
+                    {{ include('advice/_delete_form.html.twig') }}
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

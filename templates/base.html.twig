@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}MoodTracker{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500;1,9..144,600&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+    {% block stylesheets %}
+        {{ encore_entry_link_tags('app') }}
+    {% endblock %}
+    {% block javascripts %}
+        {{ encore_entry_script_tags('app') }}
+    {% endblock %}
+</head>
+<body>
+
+<div class="ambient"><span></span><span></span><span></span></div>
+
+<div class="shell">
+    {% include 'partials/_nav.html.twig' %}
+
+    {# ---------- flash messages ---------- #}
+    {% for type, messages in app.flashes %}
+        {% for message in messages %}
+            <div class="alert alert-{{ type == 'error' ? 'danger' : type }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endfor %}
+
+    {% block body %}{% endblock %}
+</div>
+
+{# ============ MOOD MODAL ============ #}
+{% if app.user and showMoodPopup is defined and showMoodPopup %}
+    <div class="modal-veil" id="moodModal">
+        <div class="modal">
+            <h3>Hello {{ app.user.username }}, how are you feeling today?</h3>
+
+            {{ form_start(moodForm, {'action': path('app_mood_new'), 'attr': {'id': 'moodModalForm'}}) }}
+
+            <div class="mood-picker" id="modalMoodPicker">
+                {% set mood_names = {1: 'Heavy', 2: 'Low', 3: 'Steady', 4: 'Bright', 5: 'Radiant'} %}
+                {% for i in 1..5 %}
+                    <button type="button"
+                            class="mood-option"
+                            data-mood="{{ i }}"
+                            style="--ring-color: var(--mood-{{ i }});">
+                        <div class="orb m{{ i }}"></div>
+                        <span>{{ mood_names[i] }}</span>
+                    </button>
+                {% endfor %}
+            </div>
+
+            {# Hidden mood input driven by orb picker JS #}
+            <div style="display:none;">
+                {{ form_widget(moodForm.mood) }}
+            </div>
+
+            {{ form_widget(moodForm.note, {'attr': {
+                'placeholder': 'Add a note (optional) — what\'s on your mind?',
+                'class': ''
+            }}) }}
+
+            <div class="modal-actions">
+                <button type="button" class="btn btn-ghost" id="cancelMood">Cancel</button>
+                <button type="submit" class="btn btn-dark">Save today's mood</button>
+            </div>
+
+            {{ form_end(moodForm) }}
+        </div>
+    </div>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const modal = document.getElementById('moodModal');
+        const moodInput = document.querySelector('#moodModalForm input[name*="[mood]"]');
+        const picker = document.getElementById('modalMoodPicker');
+
+        if (!modal) return;
+
+        // Show modal on load
+        modal.classList.add('is-open');
+
+        // Orb selection → drive hidden input
+        picker.querySelectorAll('.mood-option').forEach(btn => {
+            btn.addEventListener('click', () => {
+                picker.querySelectorAll('.mood-option').forEach(o => o.classList.remove('selected'));
+                btn.classList.add('selected');
+                if (moodInput) moodInput.value = btn.dataset.mood;
+            });
+        });
+
+        // Cancel
+        document.getElementById('cancelMood').addEventListener('click', () => {
+            modal.classList.remove('is-open');
+        });
+
+        // Click outside
+        modal.addEventListener('click', e => {
+            if (e.target === modal) modal.classList.remove('is-open');
+        });
+    });
+    </script>
+{% endif %}
+
+</body>
+</html>

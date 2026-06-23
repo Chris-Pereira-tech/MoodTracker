@@ -1,0 +1,56 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}Admin Insights — MoodTracker{% endblock %}
+
+{% block body %}
+    <div class="ins-head">
+        <h2>Admin Insights</h2>
+        <div class="range-pills" id="admin-insights-page">
+            <button class="pill period-button" data-period="week">Week</button>
+            <button class="pill period-button is-active" data-period="month">Month</button>
+            <button class="pill period-button" data-period="quarter">Quarter</button>
+            <button class="pill period-button" data-period="semester">Semester</button>
+            <button class="pill period-button" data-period="year">Year</button>
+            <button class="pill period-button" data-period="always">All time</button>
+        </div>
+    </div>
+
+    <div class="stat-strip" id="statStrip">
+        <div class="card stat">
+            <div class="orb empty" style="width:40px;height:40px;"></div>
+            <div><div class="stat__value">&mdash;</div><div class="stat__label">Average mood</div></div>
+        </div>
+        <div class="card stat">
+            <div class="orb empty" style="width:40px;height:40px;"></div>
+            <div><div class="stat__value">&mdash;</div><div class="stat__label">Days logged</div></div>
+        </div>
+        <div class="card stat">
+            <div class="orb empty" style="width:40px;height:40px;"></div>
+            <div><div class="stat__value">&mdash;</div><div class="stat__label">Most common mood</div></div>
+        </div>
+    </div>
+
+    <div class="panels">
+        <div class="card panel">
+            <h4>Mood over time</h4>
+            <div class="sub" id="trendSub">Loading…</div>
+            <div style="position:relative; height:220px; width:100%;">
+                <canvas id="linearChart"></canvas>
+            </div>
+        </div>
+
+        <div class="card panel">
+            <h4>Mood distribution</h4>
+            <div class="sub">How often each color shows up</div>
+            <div style="position:relative; height:220px; width:100%;">
+                <canvas id="histogramChart"></canvas>
+            </div>
+        </div>
+
+        <div class="card panel panel-wide">
+            <h4>Weekly rhythm</h4>
+            <div class="sub">Average mood by day of week &mdash; bigger and brighter is better</div>
+            <div class="rhythm-grid" id="rhythmGrid"></div>
+        </div>
+    </div>
+{% endblock %}

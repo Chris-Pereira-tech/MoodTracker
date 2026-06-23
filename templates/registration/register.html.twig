@@ -1,0 +1,37 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Register — MoodTracker{% endblock %}
+
+{% block body %}
+    {% form_theme registrationForm 'form_theme.html.twig' %}
+
+    <div class="register-grid">
+        <div class="card register-card">
+            <span class="eyebrow"><span class="logo-orb"></span>Start your log</span>
+            <h2>Make sense<br>of your days.</h2>
+            <p class="lede">One minute a day. No streaks to break and no score to chase &mdash; just an honest, colorful record of how you've actually been feeling.</p>
+
+            {{ form_start(registrationForm) }}
+
+            {{ form_row(registrationForm.email, {'attr': {'placeholder': 'you@example.com'}}) }}
+            {{ form_row(registrationForm.username, {'attr': {'placeholder': 'Choose a username'}}) }}
+            {{ form_row(registrationForm.plainPassword, {'attr': {'placeholder': 'Create a password'}}) }}
+            {{ form_row(registrationForm.agreeTerms, {'label': 'I agree to the terms and conditions'}) }}
+
+            <button type="submit" class="btn btn-primary btn-block">Create account</button>
+
+            {{ form_end(registrationForm) }}
+
+            <div class="switch-line">Already have an account? <a href="{{ path('app_login') }}">Log in</a></div>
+        </div>
+
+        <div class="spectrum-display">
+            <div class="orb m1" style="width:64px;height:64px;left:18%;top:62%;"></div>
+            <div class="orb m2" style="width:84px;height:84px;left:8%;top:22%;"></div>
+            <div class="orb m3" style="width:108px;height:108px;left:42%;top:42%;"></div>
+            <div class="orb m4" style="width:78px;height:78px;left:64%;top:12%;"></div>
+            <div class="orb m5" style="width:96px;height:96px;left:60%;top:60%;"></div>
+            <p class="spectrum-caption">Five colors. Every feeling has a place.</p>
+        </div>
+    </div>
+{% endblock %}

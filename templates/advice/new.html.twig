@@ -1,0 +1,17 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}New Advice — Admin{% endblock %}
+
+{% block body %}
+    <div style="max-width: 480px; margin: 0 auto;">
+        <h2 style="margin-bottom: 24px; text-align: center;">Create new Advice</h2>
+
+        <div class="card" style="padding: 30px;">
+            {{ include('advice/_form.html.twig') }}
+
+            <div style="text-align: center; margin-top: 24px;">
+                <a href="{{ path('app_advice_index') }}" class="switch-line" style="margin: 0;">&larr; Back to list</a>
+            </div>
+        </div>
+    </div>
+{% endblock %}

@@ -1,0 +1,157 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mood Calendar — MoodTracker{% endblock %}
+
+{% block body %}
+    {% if is_granted('IS_AUTHENTICATED_FULLY') %}
+        {% set mood_names = {1: 'Heavy', 2: 'Low', 3: 'Steady', 4: 'Bright', 5: 'Radiant'} %}
+        {% set today = "now"|date("Y-m-d") %}
+
+        <div class="cal-head">
+            <div>
+                <h2>Mood calendar</h2>
+                <div class="month-label">{{ startDate|date("F Y") }}</div>
+            </div>
+            <div style="display:flex;gap:10px;">
+                <a href="{{ path('app_mood_calendar', { 'year': previousMonth|date('Y'), 'month': previousMonth|date('m') }) }}" class="cal-nav-btn">&larr; Previous month</a>
+                <a href="{{ path('app_mood_calendar', { 'year': nextMonth|date('Y'), 'month': nextMonth|date('m') }) }}" class="cal-nav-btn">Next month &rarr;</a>
+            </div>
+        </div>
+
+        <div class="cal-layout">
+            <div class="card cal-grid-card">
+                <div class="weekday-row">
+                    <span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span>
+                </div>
+                <div class="day-grid" id="dayGrid">
+                    {% set first_day_of_month = startDate|date("N") %}
+                    {% set days_in_month = endDate|date("t") %}
+                    {% set day = 1 %}
+
+                    {% for week in 0..5 %}
+                        {% for dayOfWeek in 1..7 %}
+                            {% if week == 0 and dayOfWeek < first_day_of_month %}
+                                <div class="day-cell blank"></div>
+                            {% elseif day <= days_in_month %}
+                                {% set formattedMonth = "%02d"|format(month) %}
+                                {% set formattedDay = "%02d"|format(day) %}
+                                {% set date = year ~ '-' ~ formattedMonth ~ '-' ~ formattedDay %}
+                                {% set entry = moodEntries|filter(e => e.date|date('Y-m-d') == date)|first %}
+
+                                {% set is_today = date == today %}
+                                {% set cell_classes = 'day-cell' %}
+                                {% if entry %}{% set cell_classes = cell_classes ~ ' logged' %}{% endif %}
+                                {% if is_today %}{% set cell_classes = cell_classes ~ ' is-today' %}{% endif %}
+
+                                <div class="{{ cell_classes }}"
+                                     data-day="{{ day }}"
+                                     data-date="{{ date }}"
+                                     {% if entry %}
+                                         data-mood="{{ entry.mood }}"
+                                         data-mood-name="{{ mood_names[entry.mood] }}"
+                                         data-note="{{ entry.note|default('') }}"
+                                         style="background: radial-gradient(circle at 32% 28%, var(--mood-{{ entry.mood }}-l), var(--mood-{{ entry.mood }}) 75%);"
+                                     {% endif %}
+                                >{{ day }}</div>
+
+                                {% set day = day + 1 %}
+                            {% else %}
+                                <div class="day-cell blank"></div>
+                            {% endif %}
+                        {% endfor %}
+                    {% endfor %}
+                </div>
+
+                <div class="legend">
+                    {% for m, name in mood_names %}
+                        <span class="legend-chip"><span class="orb m{{ m }}" style="width:12px;height:12px;"></span>{{ name }}</span>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="card side-panel" id="sidePanel">
+                <div class="label">Selected day</div>
+                <div class="side-day-head">
+                    <div class="orb empty" style="width:46px;height:46px;" id="sidePanelOrb"></div>
+                    <div>
+                        <h3 id="sidePanelDate">Select a day</h3>
+                        <p id="sidePanelMood">Tap a colored day to see details</p>
+                    </div>
+                </div>
+                <div class="side-note" id="sidePanelNote">Tap a colored day to see what you wrote, or log today from Home.</div>
+            </div>
+        </div>
+
+    {% else %}
+        <div style="max-width:480px; margin:60px auto; text-align:center;">
+            <div class="card" style="padding:40px;">
+                <h2 style="font-size:24px; margin-bottom:12px;">You must be logged in to view the Mood Calendar.</h2>
+                <p style="color:var(--ink-soft); font-size:15px; margin-bottom:28px;">Create an account or log in to get started.</p>
+                <div style="display:flex; gap:14px; justify-content:center; flex-wrap:wrap;">
+                    <a href="{{ path('app_register') }}" class="btn btn-primary">Register</a>
+                    <a href="{{ path('app_login') }}" class="btn btn-ghost">Log in</a>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const dayGrid = document.getElementById('dayGrid');
+        if (!dayGrid) return;
+
+        const sidePanelOrb = document.getElementById('sidePanelOrb');
+        const sidePanelDate = document.getElementById('sidePanelDate');
+        const sidePanelMood = document.getElementById('sidePanelMood');
+        const sidePanelNote = document.getElementById('sidePanelNote');
+
+        const moodNames = {1:'Heavy', 2:'Low', 3:'Steady', 4:'Bright', 5:'Radiant'};
+
+        // Select today by default if it has data
+        const todayCell = dayGrid.querySelector('.day-cell.is-today');
+        if (todayCell && todayCell.dataset.mood) {
+            selectDay(todayCell);
+        }
+
+        dayGrid.querySelectorAll('.day-cell:not(.blank)').forEach(cell => {
+            cell.addEventListener('click', () => selectDay(cell));
+        });
+
+        function selectDay(cell) {
+            // Remove previous selection
+            dayGrid.querySelectorAll('.day-cell.is-selected').forEach(c => c.classList.remove('is-selected'));
+            cell.classList.add('is-selected');
+
+            const date = cell.dataset.date;
+            const mood = cell.dataset.mood;
+            const moodName = cell.dataset.moodName;
+            const note = cell.dataset.note;
+
+            // Format the date nicely
+            const dateObj = new Date(date + 'T00:00:00');
+            const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+            const dateStr = monthNames[dateObj.getMonth()] + ' ' + dateObj.getDate();
+
+            sidePanelDate.textContent = dateStr;
+
+            if (mood) {
+                // Update orb class
+                sidePanelOrb.className = 'orb m' + mood;
+                sidePanelOrb.style.width = '46px';
+                sidePanelOrb.style.height = '46px';
+                sidePanelMood.textContent = moodName;
+                sidePanelNote.textContent = note ? '"' + note + '"' : 'No note added for this day.';
+            } else {
+                sidePanelOrb.className = 'orb empty';
+                sidePanelOrb.style.width = '46px';
+                sidePanelOrb.style.height = '46px';
+                sidePanelMood.textContent = 'No entry logged';
+                sidePanelNote.textContent = 'Tap a colored day to see what you wrote, or log this one from Home.';
+            }
+        }
+    });
+    </script>
+{% endblock %}

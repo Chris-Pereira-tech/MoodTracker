@@ -1,0 +1,36 @@
+{# 
+    Custom form theme for MoodTracker.
+    Extends the default div layout, only overrides row/error structure.
+    Field CSS classes are handled by app.css targeting .field descendants.
+#}
+{% use 'form_div_layout.html.twig' %}
+
+{# ---------- row wrapper ---------- #}
+{% block form_row %}
+    {% set has_errors = errors|length > 0 %}
+    <div class="field{{ has_errors ? ' field-error' : '' }}">
+        {{ form_label(form) }}
+        {{ form_widget(form) }}
+        {{ form_errors(form) }}
+    </div>
+{% endblock %}
+
+{# ---------- checkbox row (special layout) ---------- #}
+{% block checkbox_row %}
+    <div class="checkrow">
+        {{ form_widget(form) }}
+        {{ form_label(form) }}
+        {{ form_errors(form) }}
+    </div>
+{% endblock %}
+
+{# ---------- errors ---------- #}
+{% block form_errors %}
+    {% if errors|length > 0 %}
+        <ul class="field-error-list">
+            {% for error in errors %}
+                <li>{{ error.message }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+{% endblock %}

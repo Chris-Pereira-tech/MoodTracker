@@ -1,0 +1,29 @@
+{{ form_start(form, {'attr': {'data-turbo': 'false'}}) }}
+
+<div class="field">
+    {{ form_label(form.email) }}
+    {{ form_widget(form.email) }}
+</div>
+
+<div class="field">
+    {{ form_label(form.username) }}
+    {{ form_widget(form.username) }}
+</div>
+
+{% if form.roles is defined %}
+    <div class="field">
+        {{ form_label(form.roles) }}
+        {{ form_widget(form.roles) }}
+    </div>
+{% endif %}
+
+<div class="field">
+    {{ form_label(form.password) }}
+    {{ form_widget(form.password) }}
+</div>
+
+<button type="submit" class="btn btn-primary btn-block">
+    {{ button_label|default('Save') }}
+</button>
+
+{{ form_end(form) }}

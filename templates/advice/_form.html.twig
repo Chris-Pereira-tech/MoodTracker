@@ -1,0 +1,17 @@
+{{ form_start(form, {'attr': {'data-turbo': 'false'}}) }}
+
+<div class="field">
+    {{ form_label(form.moodLevel) }}
+    {{ form_widget(form.moodLevel) }}
+</div>
+
+<div class="field">
+    {{ form_label(form.emailTemplate) }}
+    {{ form_widget(form.emailTemplate) }}
+</div>
+
+<button type="submit" class="btn btn-primary btn-block">
+    {{ button_label|default('Save') }}
+</button>
+
+{{ form_end(form) }}

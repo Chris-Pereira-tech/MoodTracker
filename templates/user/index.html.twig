@@ -1,0 +1,53 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}User index — Admin{% endblock %}
+
+{% block body %}
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px;">
+        <h2>Users</h2>
+        <a href="{{ path('app_user_new') }}" class="btn btn-primary">Create new</a>
+    </div>
+
+    <div class="table-wrapper">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Id</th>
+                    <th>Email</th>
+                    <th>Username</th>
+                    <th>Roles</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for user in users %}
+                <tr>
+                    <td class="mono">#{{ user.id }}</td>
+                    <td>{{ user.email }}</td>
+                    <td style="font-weight: 600;">{{ user.username }}</td>
+                    <td>
+                        <div style="display:flex; gap: 6px;">
+                            {% for role in user.roles %}
+                                {% if role == 'ROLE_ADMIN' %}
+                                    <span style="font-size: 11.5px; font-weight: 600; padding: 3px 8px; border-radius: 6px; background: #FFE4E6; color: #9F1239;">Admin</span>
+                                {% elseif role == 'ROLE_USER' %}
+                                    <span style="font-size: 11.5px; font-weight: 600; padding: 3px 8px; border-radius: 6px; background: #E0E7FF; color: #3730A3;">User</span>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                    </td>
+                    <td class="table-actions">
+                        <a href="{{ path('app_user_show', {'id': user.id}) }}" class="btn btn-ghost" style="padding: 6px 14px; font-size: 13px;">Show</a>
+                        <a href="{{ path('app_user_edit', {'id': user.id}) }}" class="btn btn-ghost" style="padding: 6px 14px; font-size: 13px;">Edit</a>
+                        {{ include('user/_delete_form.html.twig') }}
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="5" style="text-align:center; color:var(--ink-soft); padding: 30px;">No users found</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

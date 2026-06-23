@@ -1,0 +1,16 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Login Required — MoodTracker{% endblock %}
+
+{% block body %}
+    <div style="max-width:480px; margin:60px auto; text-align:center;">
+        <div class="card" style="padding:40px;">
+            <h2 style="font-size:24px; margin-bottom:12px;">{{ message|default('You must be logged in to view this page.') }}</h2>
+            <p style="color:var(--ink-soft); font-size:15px; margin-bottom:28px;">Create an account or log in to get started.</p>
+            <div style="display:flex; gap:14px; justify-content:center; flex-wrap:wrap;">
+                <a href="{{ path('app_register') }}" class="btn btn-primary">Register</a>
+                <a href="{{ path('app_login') }}" class="btn btn-ghost">Log in</a>
+            </div>
+        </div>
+    </div>
+{% endblock %}

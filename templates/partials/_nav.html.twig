@@ -1,0 +1,26 @@
+<header class="topbar">
+    <a href="{{ path('app') }}" class="logo">
+        <span class="logo-orb"></span>Mood Tracker
+    </a>
+
+    <nav class="nav">
+        <a href="{{ path('app') }}"
+           class="{{ app.request.attributes.get('_route') == 'app' ? 'active' : '' }}">Home</a>
+        <a href="{{ path('app_mood_calendar_default') }}"
+           class="{{ app.request.attributes.get('_route') starts with 'app_mood_calendar' ? 'active' : '' }}">Calendar</a>
+        <a href="{{ path('app_insights') }}"
+           class="{{ app.request.attributes.get('_route') == 'app_insights' ? 'active' : '' }}">Insights</a>
+    </nav>
+
+    <div class="auth-area">
+        {% if app.user %}
+            {% if is_granted('ROLE_ADMIN') %}
+                <a href="{{ path('admin_dashboard') }}">Dashboard</a>
+            {% endif %}
+            <a href="{{ path('app_logout') }}" class="primary">Log out</a>
+        {% else %}
+            <a href="{{ path('app_login') }}">Log in</a>
+            <a href="{{ path('app_register') }}" class="primary">Register</a>
+        {% endif %}
+    </div>
+</header>

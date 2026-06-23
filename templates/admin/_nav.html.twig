@@ -1,0 +1,19 @@
+<header class="topbar">
+    <a href="{{ path('admin_dashboard') }}" class="logo">
+        <span class="logo-orb" style="background:var(--ink);"></span>Admin
+    </a>
+
+    <nav class="nav">
+        <a href="{{ path('admin_dashboard') }}"
+           class="{{ app.request.attributes.get('_route') == 'admin_dashboard' ? 'active' : '' }}">Dashboard</a>
+        <a href="{{ path('app_advice_index') }}"
+           class="{{ app.request.attributes.get('_route') starts with 'app_advice' ? 'active' : '' }}">Advices</a>
+        <a href="{{ path('app_user_index') }}"
+           class="{{ app.request.attributes.get('_route') starts with 'app_user' ? 'active' : '' }}">Users</a>
+    </nav>
+
+    <div class="auth-area">
+        <a href="{{ path('app') }}">Back to App</a>
+        <a href="{{ path('app_logout') }}" class="primary">Log out</a>
+    </div>
+</header>
