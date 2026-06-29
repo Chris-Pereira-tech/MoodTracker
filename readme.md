@@ -1,24 +1,23 @@
-# Mood Tracker - Projet Symfony
+# Mood Tracker — Symfony Application
 
 > Chris Pereira
 
 ## Description
 
-Mood Tracker is a Symfony application that allows users to track and analyze their daily mood with emojis and notes, and visualize the data in the form of a calendar and charts.
+Mood Tracker is a Symfony application that allows users to track and analyze their daily mood with color-coded orbs and optional notes, and visualize the data in the form of a calendar and charts.
 
 ## Features
 
 ### User
 
-- **Mood Entry**: Record daily mood (clickable emoji from 1 to 5) and add an optional note.
+- **Mood Entry**: Record daily mood (clickable orb from 1 to 5) and add an optional note.
   - Send an email to the user with advice based on their mood of the day.
-- **Calendar**: Monthly view of moods per day with emojis.
+- **Calendar**: Monthly view of moods per day with colored orbs.
 - **Statistics (Insights)**:
-    - **Line Chart**: Track the evolution of mood daily.
-    - **Bar Chart**: Frequency of each mood level.
-    - **Radar Chart**: Overall distribution of moods.
-    - **Pie Chart**: Visualization of the distribution of mood levels.
-    - **Periods**: Display statistics by week, month, quarter, semester, or year.
+    - **Line Chart**: Track the evolution of mood over time (with median sampling for longer ranges).
+    - **Bar Chart**: Frequency distribution of each mood level.
+    - **Weekly Rhythm**: Average mood by day of week, visualised as sized and colored orbs.
+    - **Periods**: Display statistics by week, month, quarter, semester, year, or all time.
 - **Data Export (CSV)**: Export mood data over a selected period.
 
 ### Administrator
@@ -30,7 +29,7 @@ Mood Tracker is a Symfony application that allows users to track and analyze the
 ### Technical
 
 - **Notifications (Symfony Notifier)**: Example of sending a mood tracking reminder email in `NotificationController`.
-- **Webpack Encore**: Asset management (Chart.js for charts, Tailwind CSS for styling).
+- **Webpack Encore**: Asset management (Chart.js for charts, custom CSS design system with Fraunces + Inter typography).
 - **Test Database**: Ready with examples of moods to visualize features in the "var" folder.
 
 ## Usage

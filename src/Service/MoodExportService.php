@@ -28,7 +28,7 @@ class MoodExportService
                 fputcsv($handle, [
                     $entry->getDate()->format('Y-m-d'),
                     $entry->getMood(),
-                    $entry->getNote(),
+                    $entry->getNote() ?? '',
                 ], ';');
             }
 

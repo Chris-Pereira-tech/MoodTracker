@@ -34,14 +34,18 @@
 </div>
 
 {# ============ MOOD MODAL ============ #}
-{% if app.user and showMoodPopup is defined and showMoodPopup %}
-    <div class="modal-veil" id="moodModal">
+{% if app.user and moodForm is defined %}
+    <div class="modal-veil" id="moodModal"{% if showMoodPopup is defined and showMoodPopup %} data-auto-open="1"{% endif %}>
         <div class="modal">
             <h3>Hello {{ app.user.username }}, how are you feeling today?</h3>
 
             {{ form_start(moodForm, {'action': path('app_mood_new'), 'attr': {'id': 'moodModalForm'}}) }}
 
-            <div class="mood-picker" id="modalMoodPicker">
+            {# Shared error region for AJAX validation errors #}
+            <ul class="field-error-list" id="moodModalErrors"></ul>
+
+            <div class="mood-picker" id="modalMoodPicker"
+                 data-current-mood="{{ todayMoodEntry.mood|default('') }}">
                 {% set mood_names = {1: 'Heavy', 2: 'Low', 3: 'Steady', 4: 'Bright', 5: 'Radiant'} %}
                 {% for i in 1..5 %}
                     <button type="button"
@@ -66,7 +70,7 @@
 
             <div class="modal-actions">
                 <button type="button" class="btn btn-ghost" id="cancelMood">Cancel</button>
-                <button type="submit" class="btn btn-dark">Save today's mood</button>
+                <button type="submit" class="btn btn-dark" id="saveMood">Save today's mood</button>
             </div>
 
             {{ form_end(moodForm) }}
@@ -78,11 +82,31 @@
         const modal = document.getElementById('moodModal');
         const moodInput = document.querySelector('#moodModalForm input[name*="[mood]"]');
         const picker = document.getElementById('modalMoodPicker');
+        const form = document.getElementById('moodModalForm');
+        const errBox = document.getElementById('moodModalErrors');
 
         if (!modal) return;
 
-        // Show modal on load
-        modal.classList.add('is-open');
+        // Auto-open only when flagged (no entry today)
+        if (modal.dataset.autoOpen === '1') {
+            modal.classList.add('is-open');
+        }
+
+        // Pre-select current mood if editing
+        const currentMood = picker.dataset.currentMood;
+        if (currentMood) {
+            const target = picker.querySelector(`.mood-option[data-mood="${currentMood}"]`);
+            if (target) {
+                target.classList.add('selected');
+                if (moodInput) moodInput.value = currentMood;
+            }
+        }
+
+        // Global open function for external buttons
+        window.openMoodModal = () => {
+            errBox.innerHTML = '';
+            modal.classList.add('is-open');
+        };
 
         // Orb selection → drive hidden input
         picker.querySelectorAll('.mood-option').forEach(btn => {
@@ -91,6 +115,44 @@
                 btn.classList.add('selected');
                 if (moodInput) moodInput.value = btn.dataset.mood;
             });
+        });
+
+        // AJAX form submission
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            errBox.innerHTML = '';
+
+            const saveBtn = document.getElementById('saveMood');
+            saveBtn.disabled = true;
+            saveBtn.textContent = 'Saving…';
+
+            try {
+                const res = await fetch(form.action, {
+                    method: 'POST',
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                    body: new FormData(form),
+                });
+
+                if (res.ok) {
+                    modal.classList.remove('is-open');
+                    window.location.reload();
+                    return;
+                }
+
+                if (res.status === 422) {
+                    const data = await res.json();
+                    let html = '';
+                    for (const [field, msgs] of Object.entries(data.errors)) {
+                        msgs.forEach(m => { html += `<li>${m}</li>`; });
+                    }
+                    errBox.innerHTML = html;
+                }
+            } catch (err) {
+                errBox.innerHTML = '<li>Something went wrong. Please try again.</li>';
+            } finally {
+                saveBtn.disabled = false;
+                saveBtn.textContent = "Save today's mood";
+            }
         });
 
         // Cancel

@@ -111,6 +111,7 @@ nav.nav a.active::after {
 .btn-ghost { background: transparent; color: var(--ink); border: 1.5px solid var(--line); }
 .btn-dark  { background: var(--ink); color: #fff; }
 .btn-block { width: 100%; justify-content: center; }
+.btn-sm  { padding: 8px 16px; font-size: 13px; }
 
 /* --- card --- */
 .card {

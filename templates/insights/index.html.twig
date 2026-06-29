@@ -56,15 +56,6 @@
             </div>
         </div>
     {% else %}
-        <div style="max-width:480px; margin:60px auto; text-align:center;">
-            <div class="card" style="padding:40px;">
-                <h2 style="font-size:24px; margin-bottom:12px;">You must be logged in to view Insights.</h2>
-                <p style="color:var(--ink-soft); font-size:15px; margin-bottom:28px;">Create an account or log in to get started.</p>
-                <div style="display:flex; gap:14px; justify-content:center; flex-wrap:wrap;">
-                    <a href="{{ path('app_register') }}" class="btn btn-primary">Register</a>
-                    <a href="{{ path('app_login') }}" class="btn btn-ghost">Log in</a>
-                </div>
-            </div>
-        </div>
+        {% include 'mood/login_prompt.html.twig' with {'message': 'You must be logged in to view Insights.'} %}
     {% endif %}
 {% endblock %}

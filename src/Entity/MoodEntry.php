@@ -32,7 +32,7 @@ class MoodEntry
     )]
     private $mood;
 
-    #[ORM\Column(type: Types::TEXT)]
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $note = null;
 
     public function getId(): ?int
@@ -81,7 +81,7 @@ class MoodEntry
         return $this->note;
     }
 
-    public function setNote(string $note): static
+    public function setNote(?string $note): static
     {
         $this->note = $note;
 

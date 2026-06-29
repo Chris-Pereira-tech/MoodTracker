@@ -30,9 +30,11 @@ class FrontController extends AbstractController
             $hasMoodToday = $todayMoodEntry !== null;
         }
 
-        $moodEntry = new MoodEntry();
-        $moodEntry->setDate($today);
-        $moodEntry->setUser($user);
+        $moodEntry = $todayMoodEntry ?? new MoodEntry();
+        if (!$todayMoodEntry) {
+            $moodEntry->setDate($today);
+            $moodEntry->setUser($user);
+        }
         $moodForm = $this->createForm(MoodEntryType::class, $moodEntry, [
             'action' => $this->generateUrl('app_mood_new'),
         ]);

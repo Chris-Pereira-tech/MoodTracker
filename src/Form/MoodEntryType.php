@@ -23,7 +23,7 @@ class MoodEntryType extends AbstractType
                 ],
             ])
             ->add('note', TextareaType::class, [
-                'required' => true,
+                'required' => false,
                 'label' => 'Ajouter une note',
             ]);
     }

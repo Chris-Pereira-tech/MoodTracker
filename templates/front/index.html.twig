@@ -10,7 +10,7 @@
         <p class="sub">Pick a color once a day. Over a few weeks it stops being a guess and starts being a map &mdash; of your weeks, your weekdays, even your weather.</p>
         <div class="hero-cta">
             {% if is_granted('IS_AUTHENTICATED_FULLY') %}
-                <a href="{{ path('app_mood_calendar_default') }}" class="btn btn-primary">Log today's mood</a>
+                <button type="button" class="btn btn-primary" onclick="openMoodModal()">Log today's mood</button>
                 <a href="{{ path('app_mood_calendar_default') }}" class="btn btn-ghost">View calendar</a>
             {% else %}
                 <a href="{{ path('app_register') }}" class="btn btn-primary">Get started</a>
@@ -28,6 +28,7 @@
                     <h3>You logged {{ mood_names[todayMoodEntry.mood] }}</h3>
                     <p>{{ todayMoodEntry.note ? '"' ~ todayMoodEntry.note ~ '"' : 'No note added.' }}</p>
                 </div>
+                <button type="button" class="btn btn-ghost btn-sm" onclick="openMoodModal()">Edit</button>
             {% else %}
                 <div class="orb empty" style="width:64px;height:64px;"></div>
                 <div class="meta">
@@ -35,6 +36,7 @@
                     <h3>You haven't logged today yet</h3>
                     <p>It only takes a minute.</p>
                 </div>
+                <button type="button" class="btn btn-primary btn-sm" onclick="openMoodModal()">Log now</button>
             {% endif %}
         </div>
     {% endif %}

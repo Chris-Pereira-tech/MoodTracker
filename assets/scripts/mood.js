@@ -368,17 +368,4 @@ document.addEventListener('DOMContentLoaded', () => {
                 fetchAdminMoodData(currentPeriod);
             }
         });
-    });
-
-    /* Also handle legacy .period-button for admin page */
-    document.querySelectorAll('.period-button').forEach(button => {
-        button.addEventListener('click', () => {
-            currentPeriod = button.getAttribute('data-period');
-            document.querySelectorAll('.period-button').forEach(btn => btn.classList.remove('bg-blue-700'));
-            button.classList.add('bg-blue-700');
-            if (adminInsightsPage) {
-                fetchAdminMoodData(currentPeriod);
-            }
-        });
-    });
 });

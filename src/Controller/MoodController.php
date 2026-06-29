@@ -9,6 +9,7 @@ use App\Repository\MoodEntryRepository;
 use App\Service\MoodExportService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -25,20 +26,32 @@ class MoodController extends AbstractController
         Request $request,
         EntityManagerInterface $entityManager,
         AdviceRepository $adviceRepository,
-        MailerInterface $mailer
-    ): RedirectResponse|Response
+        MailerInterface $mailer,
+        MoodEntryRepository $moodEntryRepository
+    ): RedirectResponse|JsonResponse|Response
     {
-        $moodEntry = new MoodEntry();
+        $user = $this->getUser();
+        $today = new DateTime();
+        $existing = $moodEntryRepository->findOneBy([
+            'user' => $user,
+            'date' => $today,
+        ]);
+
+        $moodEntry = $existing ?? new MoodEntry();
         $form = $this->createForm(MoodEntryType::class, $moodEntry);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $moodEntry->setUser($this->getUser());
-            $moodEntry->setDate(new DateTime());
-            $entityManager->persist($moodEntry);
+            if (!$existing) {
+                $moodEntry->setUser($user);
+                $moodEntry->setDate($today);
+                $entityManager->persist($moodEntry);
+            }
             $entityManager->flush();
 
-            $advice = $adviceRepository->findOneBy(['moodLevel' => $moodEntry->getMood()]);
+            $saved = $moodEntry;
+
+            $advice = $adviceRepository->findOneBy(['moodLevel' => $saved->getMood()]);
 
             if ($advice) {
                 $email = (new Email())
@@ -47,13 +60,35 @@ class MoodController extends AbstractController
                     ->subject('Votre conseil du jour')
                     ->html($this->renderView('emails/' . $advice->getEmailTemplate(), [
                         'user' => $this->getUser(),
-                        'mood' => $moodEntry->getMood(),
-                        'note' => $moodEntry->getNote(),
+                        'mood' => $saved->getMood(),
+                        'note' => $saved->getNote(),
                     ]));
                 $mailer->send($email);
             }
 
+            if ($request->isXmlHttpRequest()) {
+                return new JsonResponse([
+                    'success' => true,
+                    'mood'    => $saved->getMood(),
+                    'note'    => $saved->getNote(),
+                ]);
+            }
+
             return $this->redirectToRoute('app_mood_calendar_default');
+        }
+
+        if ($request->isXmlHttpRequest()) {
+            $errors = [];
+            foreach ($form->all() as $child) {
+                $fieldErrors = [];
+                foreach ($child->getErrors(true) as $error) {
+                    $fieldErrors[] = $error->getMessage();
+                }
+                if ($fieldErrors) {
+                    $errors[$child->getName()] = $fieldErrors;
+                }
+            }
+            return new JsonResponse(['success' => false, 'errors' => $errors], 422);
         }
 
         return $this->render('mood/new.html.twig', [
